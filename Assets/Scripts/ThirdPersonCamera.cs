@@ -31,7 +31,8 @@ public class ThirdPersonCamera : MonoBehaviour
             UnlockCursor();
         }
 
-        if (Input.GetMouseButtonDown(0) && !cursorLocked)
+        // Keep the cursor available for pause menu buttons while the game is paused.
+        if (!PauseMenuController.IsPaused && Input.GetMouseButtonDown(0) && !cursorLocked)
         {
             LockCursor();
         }

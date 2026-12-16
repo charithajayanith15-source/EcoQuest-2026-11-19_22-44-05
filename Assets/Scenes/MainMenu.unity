@@ -445,7 +445,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa7b85f4bc93038418a3c49cfb397bd6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  levelOneScene: EcoQuest_Main
+  levelOneScene: Level1_CleanupTown
   levelTwoScene: Level2_RecyclingTown
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

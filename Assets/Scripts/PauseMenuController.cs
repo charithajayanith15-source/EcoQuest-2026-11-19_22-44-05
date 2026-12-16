@@ -6,12 +6,15 @@ using UnityEngine.UI;
 
 public class PauseMenuController : MonoBehaviour
 {
+    public static bool IsPaused { get; private set; }
+
     public string mainMenuScene = "MainMenu";
     private GameObject pausePanel;
     private bool paused;
 
     void Awake()
     {
+        IsPaused = false;
         BuildPauseMenu();
     }
 
@@ -56,6 +59,7 @@ public class PauseMenuController : MonoBehaviour
     void Pause()
     {
         paused = true;
+        IsPaused = true;
         Time.timeScale = 0f;
         pausePanel.SetActive(true);
         Cursor.lockState = CursorLockMode.None;
@@ -65,6 +69,7 @@ public class PauseMenuController : MonoBehaviour
     void Resume()
     {
         paused = false;
+        IsPaused = false;
         Time.timeScale = 1f;
         pausePanel.SetActive(false);
         Cursor.lockState = CursorLockMode.Locked;
@@ -73,12 +78,16 @@ public class PauseMenuController : MonoBehaviour
 
     void Restart()
     {
+        paused = false;
+        IsPaused = false;
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     void ReturnToMenu()
     {
+        paused = false;
+        IsPaused = false;
         Time.timeScale = 1f;
         SceneManager.LoadScene(mainMenuScene);
     }
@@ -127,5 +136,7 @@ public class PauseMenuController : MonoBehaviour
     void OnDisable()
     {
         if (paused) Time.timeScale = 1f;
+        paused = false;
+        IsPaused = false;
     }
 }

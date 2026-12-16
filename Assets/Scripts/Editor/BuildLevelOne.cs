@@ -2,10 +2,15 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using System.Collections.Generic;
 
 public static class BuildLevelOne
 {
+    public static void RebuildGameFlow()
+    {
+        BuildMainMenu();
+        BuildLevelTwo();
+    }
+
     [MenuItem("EcoQuest/Build Main Menu")]
     public static void BuildMainMenu()
     {
@@ -66,13 +71,12 @@ public static class BuildLevelOne
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, outputPath);
 
-        var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-        bool alreadyIncluded = false;
-        foreach (var buildScene in scenes)
-            if (buildScene.path == outputPath) alreadyIncluded = true;
-        if (!alreadyIncluded)
-            scenes.Add(new EditorBuildSettingsScene(outputPath, true));
-        EditorBuildSettings.scenes = scenes.ToArray();
+        EditorBuildSettings.scenes = new[]
+        {
+            new EditorBuildSettingsScene("Assets/Scenes/MainMenu.unity", true),
+            new EditorBuildSettingsScene("Assets/Scenes/Level1_CleanupTown.unity", true),
+            new EditorBuildSettingsScene(outputPath, true)
+        };
         Debug.Log($"Built Level 2 with {wasteCount} items, three recycling bins, and a {wasteCount}-item sorting target.");
     }
 

@@ -8,7 +8,7 @@ public class MainMenuController : MonoBehaviour
 {
     public const string LevelTwoUnlockedKey = "EcoQuest.Level2Unlocked";
 
-    public string levelOneScene = "EcoQuest_Main";
+    public string levelOneScene = "Level1_CleanupTown";
     public string levelTwoScene = "Level2_RecyclingTown";
 
     void Start()
