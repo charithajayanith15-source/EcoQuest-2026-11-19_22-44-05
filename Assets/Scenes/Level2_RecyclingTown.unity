@@ -5743,8 +5743,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   moveSpeed: 5
+  sprintMultiplier: 1.8
   rotationSpeed: 10
   gravity: -9.81
+  jumpHeight: 1.6
+  runAnimationMultiplier: 1.35
   cameraTransform: {fileID: 0}
   animator: {fileID: 926107127}
 --- !u!4 &926107126 stripped

@@ -38,7 +38,7 @@ public class MainMenuController : MonoBehaviour
 
         CreateButton(canvasObject.transform, "Level 1  |  Polluted Town", new Vector2(0, 70), () => LoadLevel(levelOneScene));
         CreateButton(canvasObject.transform, "Level 2  |  Recycling Town", new Vector2(0, -20), () => LoadLevel(levelTwoScene));
-        var controls = MakeText(canvasObject.transform, "Controls", "WASD to move  •  Mouse to look  •  Walk near waste to collect  •  E to sort", new Vector2(0.5f, 0.20f), Vector2.zero, new Vector2(1100, 48), 20);
+        var controls = MakeText(canvasObject.transform, "Controls", "WASD Move  •  Shift Sprint  •  Space Jump  •  Mouse Look  •  Walk near waste to collect  •  E Sort", new Vector2(0.5f, 0.20f), Vector2.zero, new Vector2(1100, 48), 20);
         controls.color = new Color(0.78f, 0.86f, 0.80f);
     }
 

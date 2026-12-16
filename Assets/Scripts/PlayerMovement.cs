@@ -6,8 +6,11 @@ public class PlayerMovement : MonoBehaviour
 {
     [Header("Movement Settings")]
     public float moveSpeed = 5f;
+    public float sprintMultiplier = 1.8f;
     public float rotationSpeed = 10f;
     public float gravity = -9.81f;
+    public float jumpHeight = 1.6f;
+    public float runAnimationMultiplier = 1.35f;
 
     [Header("References")]
     public Transform cameraTransform;
@@ -33,6 +36,9 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale <= 0f)
+            return;
+
         // WASD Input
         float horizontal = Input.GetAxis("Horizontal");
         float vertical = Input.GetAxis("Vertical");
@@ -67,10 +73,10 @@ public class PlayerMovement : MonoBehaviour
             );
         }
 
-        // Character movement
-        controller.Move(
-            moveDirection * moveSpeed * Time.deltaTime
-        );
+        bool hasMovementInput = inputDirection.sqrMagnitude > 0.01f;
+        bool isSprinting = hasMovementInput &&
+                           (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+        float currentMoveSpeed = moveSpeed * (isSprinting ? sprintMultiplier : 1f);
 
         // Smooth character rotation
         if (moveDirection.sqrMagnitude > 0.01f)
@@ -85,17 +91,22 @@ public class PlayerMovement : MonoBehaviour
             );
         }
 
-        // Gravity
+        // Jump only while grounded, then apply gravity every frame.
         if (controller.isGrounded && velocity.y < 0f)
         {
             velocity.y = -2f;
         }
 
+        if (controller.isGrounded && Input.GetKeyDown(KeyCode.Space))
+        {
+            velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
+        }
+
         velocity.y += gravity * Time.deltaTime;
 
-        controller.Move(
-            velocity * Time.deltaTime
-        );
+        Vector3 motion = moveDirection * currentMoveSpeed;
+        motion.y = velocity.y;
+        controller.Move(motion * Time.deltaTime);
 
         // Idle / Walking animation
         if (animator != null)
@@ -104,6 +115,7 @@ public class PlayerMovement : MonoBehaviour
                 "Speed",
                 inputDirection.magnitude
             );
+            animator.speed = isSprinting ? runAnimationMultiplier : 1f;
         }
     }
 }
