@@ -1,0 +1,91 @@
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+public class MainMenuController : MonoBehaviour
+{
+    public string levelOneScene = "EcoQuest_Main";
+    public string levelTwoScene = "Level2_RecyclingTown";
+
+    void Start()
+    {
+        Time.timeScale = 1f;
+        if (EventSystem.current == null)
+            new GameObject("UI Event System", typeof(EventSystem), typeof(StandaloneInputModule));
+
+        var canvasObject = new GameObject("Main Menu Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        var canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        var scaler = canvasObject.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1280, 720);
+
+        var background = new GameObject("Menu Background", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        background.transform.SetParent(canvasObject.transform, false);
+        var bgRect = background.GetComponent<RectTransform>();
+        bgRect.anchorMin = Vector2.zero;
+        bgRect.anchorMax = Vector2.one;
+        bgRect.offsetMin = Vector2.zero;
+        bgRect.offsetMax = Vector2.zero;
+        background.GetComponent<Image>().color = new Color(0.035f, 0.12f, 0.10f, 1f);
+
+        var title = MakeText(canvasObject.transform, "EcoQuest Title", "ECOQUEST", new Vector2(0.5f, 0.75f), new Vector2(0, 0), new Vector2(900, 90), 64);
+        title.color = new Color(0.55f, 0.92f, 0.48f);
+        var subtitle = MakeText(canvasObject.transform, "Menu Subtitle", "Choose a level", new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(700, 52), 28);
+        subtitle.color = new Color(0.90f, 0.95f, 0.90f);
+
+        CreateButton(canvasObject.transform, "Level 1  |  Polluted Town", new Vector2(0, 70), () => LoadLevel(levelOneScene));
+        CreateButton(canvasObject.transform, "Level 2  |  Recycling Town", new Vector2(0, -20), () => LoadLevel(levelTwoScene));
+        var controls = MakeText(canvasObject.transform, "Controls", "WASD to move  •  Mouse to look  •  Walk near waste to collect  •  E to sort", new Vector2(0.5f, 0.20f), Vector2.zero, new Vector2(1100, 48), 20);
+        controls.color = new Color(0.78f, 0.86f, 0.80f);
+    }
+
+    void LoadLevel(string sceneName)
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(sceneName);
+    }
+
+    static Text MakeText(Transform parent, string objectName, string value, Vector2 anchor, Vector2 position, Vector2 size, int fontSize)
+    {
+        var go = new GameObject(objectName, typeof(RectTransform), typeof(Text));
+        go.transform.SetParent(parent, false);
+        var rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = anchor;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        var text = go.GetComponent<Text>();
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.text = value;
+        text.fontSize = fontSize;
+        text.alignment = TextAnchor.MiddleCenter;
+        text.fontStyle = FontStyle.Bold;
+        text.color = Color.white;
+        text.horizontalOverflow = HorizontalWrapMode.Overflow;
+        text.verticalOverflow = VerticalWrapMode.Overflow;
+        var outline = go.AddComponent<Outline>();
+        outline.effectColor = new Color(0, 0, 0, 0.8f);
+        outline.effectDistance = new Vector2(2, -2);
+        return text;
+    }
+
+    static void CreateButton(Transform parent, string label, Vector2 position, UnityAction action)
+    {
+        var go = new GameObject(label + " Button", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+        go.transform.SetParent(parent, false);
+        var rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = new Vector2(420, 68);
+        var image = go.GetComponent<Image>();
+        image.color = new Color(0.16f, 0.48f, 0.30f, 1f);
+        var button = go.GetComponent<Button>();
+        button.targetGraphic = image;
+        button.onClick.AddListener(action);
+        var labelText = MakeText(go.transform, "Button Label", label, new Vector2(0.5f, 0.5f), Vector2.zero, rect.sizeDelta, 25);
+    }
+}
