@@ -9765,5 +9765,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelOneController
   pointsPerItem: 10
   interactionDistance: 4.5
-  targetScore: 100
+  targetScore: 140
   nextLevelSceneName: Level2_RecyclingTown

@@ -35,6 +35,7 @@ public class LevelOneController : MonoBehaviour
         litter.AddRange(FindObjectsByType<LitterPickup>(FindObjectsSortMode.None));
         litter.RemoveAll(item => item == null);
         totalItems = litter.Count;
+        targetScore = totalItems * pointsPerItem;
         BuildHUD();
         UpdateHUD();
     }
@@ -214,15 +215,17 @@ public class LevelOneController : MonoBehaviour
         Destroy(item.gameObject);
         UpdateHUD();
 
-        if (!levelCompleted && score >= targetScore)
+        if (!levelCompleted && collected >= totalItems)
             CompleteLevel();
     }
 
     void CompleteLevel()
     {
         levelCompleted = true;
+        PlayerPrefs.SetInt(MainMenuController.LevelTwoUnlockedKey, 1);
+        PlayerPrefs.Save();
         completionScoreText.text = $"Final Score: {score}";
-        completionMessageText.text = "You cleaned up the town. Great work!";
+        completionMessageText.text = $"All {totalItems} pieces of garbage collected. Ready for Level 2?";
         completionPanel.SetActive(true);
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;

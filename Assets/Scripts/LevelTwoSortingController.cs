@@ -38,6 +38,13 @@ public class LevelTwoSortingController : MonoBehaviour
 
     void Start()
     {
+        if (PlayerPrefs.GetInt(MainMenuController.LevelTwoUnlockedKey, 0) != 1)
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene("MainMenu");
+            return;
+        }
+
         player = FindFirstObjectByType<PlayerMovement>();
         wasteItems.AddRange(FindObjectsByType<WasteItem>(FindObjectsSortMode.None));
         bins.AddRange(FindObjectsByType<SortingBin>(FindObjectsSortMode.None));

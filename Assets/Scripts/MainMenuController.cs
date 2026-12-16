@@ -6,6 +6,8 @@ using UnityEngine.UI;
 
 public class MainMenuController : MonoBehaviour
 {
+    public const string LevelTwoUnlockedKey = "EcoQuest.Level2Unlocked";
+
     public string levelOneScene = "EcoQuest_Main";
     public string levelTwoScene = "Level2_RecyclingTown";
 
@@ -37,7 +39,9 @@ public class MainMenuController : MonoBehaviour
         subtitle.color = new Color(0.90f, 0.95f, 0.90f);
 
         CreateButton(canvasObject.transform, "Level 1  |  Polluted Town", new Vector2(0, 70), () => LoadLevel(levelOneScene));
-        CreateButton(canvasObject.transform, "Level 2  |  Recycling Town", new Vector2(0, -20), () => LoadLevel(levelTwoScene));
+        bool levelTwoUnlocked = PlayerPrefs.GetInt(LevelTwoUnlockedKey, 0) == 1;
+        var levelTwoButton = CreateButton(canvasObject.transform, "Level 2  |  Recycling Town", new Vector2(0, -20), () => LoadLevel(levelTwoScene));
+        levelTwoButton.interactable = levelTwoUnlocked;
         var controls = MakeText(canvasObject.transform, "Controls", "WASD Move  •  Shift Sprint  •  Space Jump  •  Mouse Look  •  Walk near waste to collect  •  E Sort", new Vector2(0.5f, 0.20f), Vector2.zero, new Vector2(1100, 48), 20);
         controls.color = new Color(0.78f, 0.86f, 0.80f);
     }
@@ -72,7 +76,7 @@ public class MainMenuController : MonoBehaviour
         return text;
     }
 
-    static void CreateButton(Transform parent, string label, Vector2 position, UnityAction action)
+    static Button CreateButton(Transform parent, string label, Vector2 position, UnityAction action)
     {
         var go = new GameObject(label + " Button", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
         go.transform.SetParent(parent, false);
@@ -87,5 +91,6 @@ public class MainMenuController : MonoBehaviour
         button.targetGraphic = image;
         button.onClick.AddListener(action);
         var labelText = MakeText(go.transform, "Button Label", label, new Vector2(0.5f, 0.5f), Vector2.zero, rect.sizeDelta, 25);
+        return button;
     }
 }
