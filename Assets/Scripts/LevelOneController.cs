@@ -23,6 +23,8 @@ public class LevelOneController : MonoBehaviour
     private Text objectiveText;
     private Text scoreText;
     private Text promptText;
+    private Text pointsPopupText;
+    private float pointsPopupUntil;
     private Text completionScoreText;
     private Text completionMessageText;
     private GameObject completionPanel;
@@ -42,6 +44,7 @@ public class LevelOneController : MonoBehaviour
 
     void Update()
     {
+        UpdatePointsPopup();
         if (Time.timeScale <= 0f) return;
         nearest = null;
         float nearestDistance = interactionDistance * interactionDistance;
@@ -88,6 +91,10 @@ public class LevelOneController : MonoBehaviour
         promptText = MakeText(canvasObject.transform, "Interaction Prompt", new Vector2(0.5f, 0), new Vector2(0, 54), 25, TextAnchor.MiddleCenter);
         promptText.rectTransform.pivot = new Vector2(0.5f, 0.5f);
         promptText.rectTransform.sizeDelta = new Vector2(900, 54);
+        pointsPopupText = MakeText(canvasObject.transform, "Points Popup", new Vector2(0.5f, 0.5f), new Vector2(0, 48), 48, TextAnchor.MiddleCenter);
+        pointsPopupText.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        pointsPopupText.rectTransform.sizeDelta = new Vector2(320, 80);
+        pointsPopupText.color = new Color(0.35f, 1f, 0.5f, 0f);
         canvasObject.AddComponent<PauseMenuController>();
 
         BuildCompletionPanel(canvasObject.transform);
@@ -183,11 +190,38 @@ public class LevelOneController : MonoBehaviour
         litter.Remove(item);
         collected++;
         score += pointsPerItem;
+        ShowPointsPopup(pointsPerItem);
         Destroy(item.gameObject);
         UpdateHUD();
 
         if (!levelCompleted && collected >= totalItems)
             CompleteLevel();
+    }
+
+    void ShowPointsPopup(int points)
+    {
+        if (pointsPopupText == null) return;
+        pointsPopupText.text = $"+{points}";
+        pointsPopupText.rectTransform.anchoredPosition = new Vector2(0, 48);
+        pointsPopupUntil = Time.unscaledTime + 1.1f;
+        pointsPopupText.color = new Color(0.35f, 1f, 0.5f, 1f);
+    }
+
+    void UpdatePointsPopup()
+    {
+        if (pointsPopupText == null || string.IsNullOrEmpty(pointsPopupText.text)) return;
+        float remaining = pointsPopupUntil - Time.unscaledTime;
+        if (remaining <= 0f)
+        {
+            pointsPopupText.text = string.Empty;
+            return;
+        }
+
+        float elapsed = 1.1f - remaining;
+        pointsPopupText.rectTransform.anchoredPosition = new Vector2(0, 48 + elapsed * 34f);
+        Color color = pointsPopupText.color;
+        color.a = Mathf.Clamp01(remaining / 1.1f);
+        pointsPopupText.color = color;
     }
 
     void CompleteLevel()

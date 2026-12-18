@@ -20,11 +20,17 @@ public class TownVehicles : MonoBehaviour
         if (carShader == null)
             return;
 
+        Color[] bodyColors =
+        {
+            new Color(0.78f, 0.16f, 0.12f),
+            new Color(0.12f, 0.38f, 0.78f),
+            new Color(0.92f, 0.65f, 0.12f)
+        };
         Material[] paint =
         {
-            MakeMaterial(carShader, new Color(0.78f, 0.16f, 0.12f)),
-            MakeMaterial(carShader, new Color(0.12f, 0.38f, 0.78f)),
-            MakeMaterial(carShader, new Color(0.92f, 0.65f, 0.12f))
+            MakeMaterial(carShader, bodyColors[0]),
+            MakeMaterial(carShader, bodyColors[1]),
+            MakeMaterial(carShader, bodyColors[2])
         };
         Material glass = MakeMaterial(carShader, new Color(0.16f, 0.37f, 0.46f));
         Material rubber = MakeMaterial(carShader, new Color(0.055f, 0.065f, 0.07f));
@@ -36,6 +42,7 @@ public class TownVehicles : MonoBehaviour
         float roadTop = road.center.y + road.size.y * 0.5f;
         float[] roadZPositions = { -34f, -10f, 15f };
         float[] roadSides = { 1f, -1f, 1f };
+        GameObject carModel = Resources.Load<GameObject>("EcoQuestCar");
 
         var vehicleRoot = new GameObject("Town Parked Cars").transform;
         for (int i = 0; i < roadZPositions.Length; i++)
@@ -44,7 +51,30 @@ public class TownVehicles : MonoBehaviour
             float localZ = road.center.z + roadZPositions[i] / Mathf.Abs(roadScale.z);
             Vector3 worldPosition = transform.TransformPoint(new Vector3(localX, roadTop, localZ));
             Quaternion worldRotation = transform.rotation * Quaternion.Euler(0f, i % 2 == 0 ? 0f : 180f, 0f);
-            CreateCar(vehicleRoot, i, worldPosition, worldRotation, paint[i], glass, rubber, hub, headlight, tailLight);
+            if (carModel != null)
+            {
+                GameObject car = Instantiate(carModel, worldPosition, worldRotation, vehicleRoot);
+                car.name = $"Town Hatchback {i + 1}";
+                SetCarPaint(car, bodyColors[i]);
+            }
+            else
+            {
+                CreateCar(vehicleRoot, i, worldPosition, worldRotation, paint[i], glass, rubber, hub, headlight, tailLight);
+            }
+        }
+    }
+
+    static void SetCarPaint(GameObject car, Color color)
+    {
+        foreach (var renderer in car.GetComponentsInChildren<Renderer>())
+        {
+            Material[] materials = renderer.materials;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                if (materials[i] != null && materials[i].name.StartsWith("CarPaint"))
+                    materials[i].color = color;
+            }
+            renderer.materials = materials;
         }
     }
 
