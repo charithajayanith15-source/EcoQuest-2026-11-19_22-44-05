@@ -34,17 +34,46 @@ public class MainMenuController : MonoBehaviour
         bgRect.offsetMax = Vector2.zero;
         background.GetComponent<Image>().color = new Color(0.035f, 0.12f, 0.10f, 1f);
 
-        var title = MakeText(canvasObject.transform, "EcoQuest Title", "ECOQUEST", new Vector2(0.5f, 0.75f), new Vector2(0, 0), new Vector2(900, 90), 64);
+        var introPanel = CreatePanel(canvasObject.transform, "Intro Panel");
+        var levelSelectPanel = CreatePanel(canvasObject.transform, "Level Select Panel");
+
+        var introTitle = MakeText(introPanel.transform, "Intro Title", "ECOQUEST", new Vector2(0.5f, 0.72f), Vector2.zero, new Vector2(900, 100), 68);
+        introTitle.color = new Color(0.55f, 0.92f, 0.48f);
+        var introSubtitle = MakeText(introPanel.transform, "Intro Subtitle", "A cleaner town starts with you", new Vector2(0.5f, 0.57f), Vector2.zero, new Vector2(900, 60), 30);
+        introSubtitle.color = new Color(0.90f, 0.95f, 0.90f);
+        var introMessage = MakeText(introPanel.transform, "Intro Message", "Collect litter, recycle waste, and help protect the planet.", new Vector2(0.5f, 0.47f), Vector2.zero, new Vector2(1000, 48), 22);
+        introMessage.color = new Color(0.78f, 0.86f, 0.80f);
+        CreateButton(introPanel.transform, "START GAME", new Vector2(0, -20), () =>
+        {
+            introPanel.SetActive(false);
+            levelSelectPanel.SetActive(true);
+        });
+
+        var title = MakeText(levelSelectPanel.transform, "EcoQuest Title", "ECOQUEST", new Vector2(0.5f, 0.75f), new Vector2(0, 0), new Vector2(900, 90), 64);
         title.color = new Color(0.55f, 0.92f, 0.48f);
-        var subtitle = MakeText(canvasObject.transform, "Menu Subtitle", "Choose a level", new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(700, 52), 28);
+        var subtitle = MakeText(levelSelectPanel.transform, "Menu Subtitle", "Choose a level", new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(700, 52), 28);
         subtitle.color = new Color(0.90f, 0.95f, 0.90f);
 
-        CreateButton(canvasObject.transform, "Level 1  |  Polluted Town", new Vector2(0, 70), () => LoadLevel(levelOneScene));
+        CreateButton(levelSelectPanel.transform, "Level 1  |  Polluted Town", new Vector2(0, 70), () => LoadLevel(levelOneScene));
         bool levelTwoUnlocked = PlayerPrefs.GetInt(LevelTwoUnlockedKey, 0) == 1;
-        var levelTwoButton = CreateButton(canvasObject.transform, "Level 2  |  Recycling Town", new Vector2(0, -20), () => LoadLevel(levelTwoScene));
+        var levelTwoButton = CreateButton(levelSelectPanel.transform, "Level 2  |  Recycling Town", new Vector2(0, -20), () => LoadLevel(levelTwoScene));
         levelTwoButton.interactable = levelTwoUnlocked;
-        var controls = MakeText(canvasObject.transform, "Controls", "WASD Move  •  Shift Sprint  •  Space Jump  •  Mouse Look  •  Walk near waste to collect  •  E Sort", new Vector2(0.5f, 0.20f), Vector2.zero, new Vector2(1100, 48), 20);
+        var controls = MakeText(levelSelectPanel.transform, "Controls", "WASD Move  •  Shift Sprint  •  Space Jump  •  Mouse Look  •  Walk near waste to collect  •  E Sort", new Vector2(0.5f, 0.20f), Vector2.zero, new Vector2(1100, 48), 20);
         controls.color = new Color(0.78f, 0.86f, 0.80f);
+
+        levelSelectPanel.SetActive(false);
+    }
+
+    static GameObject CreatePanel(Transform parent, string name)
+    {
+        var panel = new GameObject(name, typeof(RectTransform));
+        panel.transform.SetParent(parent, false);
+        var rect = panel.GetComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        return panel;
     }
 
     void LoadLevel(string sceneName)
