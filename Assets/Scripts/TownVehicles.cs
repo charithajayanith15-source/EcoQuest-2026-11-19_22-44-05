@@ -163,6 +163,8 @@ public static class TownExpansion
 {
     private static Material roadMaterial;
     private static Material lineMaterial;
+    private static Material streetLightPoleMaterial;
+    private static Material streetLightGlowMaterial;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Initialize()
@@ -222,6 +224,14 @@ public static class TownExpansion
             ? existingRoadRenderer.sharedMaterial
             : MakeMaterial(shader, new Color(0.20f, 0.22f, 0.23f));
         lineMaterial = MakeMaterial(shader, Color.white);
+        streetLightPoleMaterial = MakeMaterial(shader, new Color(0.12f, 0.19f, 0.17f));
+        Shader glowShader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
+        if (glowShader != null)
+        {
+            streetLightGlowMaterial = MakeMaterial(glowShader, new Color(1f, 0.69f, 0.32f));
+            streetLightGlowMaterial.EnableKeyword("_EMISSION");
+            streetLightGlowMaterial.SetColor("_EmissionColor", new Color(1f, 0.69f, 0.32f) * 2f);
+        }
         return true;
     }
 
@@ -242,7 +252,69 @@ public static class TownExpansion
             CreateBox("Side Road Center Mark", dashPosition, mainRoad.rotation,
                 new Vector3(dashLength, 0.012f, 0.13f), lineMaterial, parent, false);
         }
+        CreateSideRoadLights(parent, mainRoad, center);
+    }
 
+    static void CreateSideRoadLights(Transform parent, Transform road, Vector3 roadCenter)
+    {
+        // Leave the middle clear where each cross street crosses MainRoad.
+        float[] alongRoad = { -42f, -21f, 21f, 42f };
+        foreach (float distance in alongRoad)
+        {
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Vector3 basePosition = roadCenter + road.right * distance + road.forward * (side * 4.8f);
+                basePosition.y += 0.05f;
+                CreateStreetLight(parent, road, basePosition, -side);
+            }
+        }
+    }
+
+    static void CreateStreetLight(Transform parent, Transform road, Vector3 basePosition, float inwardSide)
+    {
+        const float poleHeight = 4.5f;
+        CreateStreetLightPart(parent, PrimitiveType.Cylinder, basePosition + Vector3.up * 0.16f,
+            Quaternion.identity, new Vector3(0.34f, 0.16f, 0.34f), streetLightPoleMaterial);
+        CreateStreetLightPart(parent, PrimitiveType.Cylinder, basePosition + Vector3.up * (poleHeight * 0.5f),
+            Quaternion.identity, new Vector3(0.11f, poleHeight * 0.5f, 0.11f), streetLightPoleMaterial);
+
+        Vector3 inward = road.forward * inwardSide;
+        Vector3 armPosition = basePosition + Vector3.up * (poleHeight - 0.3f) + inward * 0.58f;
+        CreateStreetLightPart(parent, PrimitiveType.Cylinder, armPosition,
+            Quaternion.FromToRotation(Vector3.up, inward), new Vector3(0.07f, 0.62f, 0.07f), streetLightPoleMaterial);
+
+        Vector3 headPosition = basePosition + Vector3.up * (poleHeight - 0.45f) + inward * 1.2f;
+        CreateStreetLightPart(parent, PrimitiveType.Cube, headPosition, road.rotation,
+            new Vector3(0.58f, 0.16f, 0.3f), streetLightPoleMaterial);
+        if (streetLightGlowMaterial != null)
+            CreateStreetLightPart(parent, PrimitiveType.Cube, headPosition - Vector3.up * 0.1f, road.rotation,
+                new Vector3(0.42f, 0.035f, 0.21f), streetLightGlowMaterial);
+
+        var lightObject = new GameObject("Warm Side Road Light");
+        lightObject.transform.SetParent(parent, true);
+        lightObject.transform.position = headPosition - Vector3.up * 0.12f;
+        var pointLight = lightObject.AddComponent<Light>();
+        pointLight.type = LightType.Point;
+        pointLight.color = new Color(1f, 0.69f, 0.32f);
+        pointLight.intensity = 1.5f;
+        pointLight.range = 8f;
+        pointLight.shadows = LightShadows.None;
+    }
+
+    static void CreateStreetLightPart(Transform parent, PrimitiveType type, Vector3 position,
+        Quaternion rotation, Vector3 scale, Material material)
+    {
+        GameObject part = GameObject.CreatePrimitive(type);
+        part.name = "Side Road Street Light Part";
+        part.transform.SetParent(parent, true);
+        part.transform.SetPositionAndRotation(position, rotation);
+        part.transform.localScale = scale;
+        Object.Destroy(part.GetComponent<Collider>());
+        var renderer = part.GetComponent<Renderer>();
+        if (material != null)
+            renderer.sharedMaterial = material;
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
     }
 
     static void AlignExistingBuildings(Transform road)
