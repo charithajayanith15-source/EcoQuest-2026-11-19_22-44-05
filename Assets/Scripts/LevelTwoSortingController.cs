@@ -144,6 +144,7 @@ public class LevelTwoSortingController : MonoBehaviour
 
     void SortInto(SortingBin bin)
     {
+        PickupSoundEffect.PlaySort(bin.transform.position, bin.category == carriedCategory);
         if (bin.category != carriedCategory)
         {
             feedbackMessage = $"Wrong bin! {carriedItemName} belongs in the {carriedCategory} bin.";
