@@ -14,7 +14,7 @@ public class MainMenuController : MonoBehaviour
     void Start()
     {
         Time.timeScale = 1f;
-        BackgroundMusicController.Stop();
+        BackgroundMusicController.Play();
         if (EventSystem.current == null)
             new GameObject("UI Event System", typeof(EventSystem), typeof(StandaloneInputModule));
 
@@ -138,6 +138,7 @@ public class MainMenuController : MonoBehaviour
         image.color = new Color(0.16f, 0.48f, 0.30f, 1f);
         var button = go.GetComponent<Button>();
         button.targetGraphic = image;
+        UIButtonClickSound.AddTo(button);
         button.onClick.AddListener(action);
         var labelText = MakeText(go.transform, "Button Label", label, new Vector2(0.5f, 0.5f), Vector2.zero, rect.sizeDelta, 25);
         return button;

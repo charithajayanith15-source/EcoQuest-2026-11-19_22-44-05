@@ -143,6 +143,7 @@ public class LevelOneController : MonoBehaviour
         image.color = new Color(0.12f, 0.48f, 0.3f, 1f);
         var button = buttonObject.GetComponent<Button>();
         button.targetGraphic = image;
+        UIButtonClickSound.AddTo(button);
         button.onClick.AddListener(action);
 
         var labelText = MakeText(buttonObject.transform, label + " Label", new Vector2(0.5f, 0.5f), Vector2.zero, 23, TextAnchor.MiddleCenter);

@@ -133,6 +133,7 @@ public class PauseMenuController : MonoBehaviour
         image.color = new Color(0.14f, 0.45f, 0.28f, 1f);
         var button = go.GetComponent<Button>();
         button.targetGraphic = image;
+        UIButtonClickSound.AddTo(button);
         button.onClick.AddListener(action);
         MakeText(go.transform, "Button Label", label, new Vector2(0.5f, 0.5f), Vector2.zero, rect.sizeDelta, 23);
     }

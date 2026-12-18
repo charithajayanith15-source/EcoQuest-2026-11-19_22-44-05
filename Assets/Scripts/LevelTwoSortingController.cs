@@ -35,6 +35,8 @@ public class LevelTwoSortingController : MonoBehaviour
     private Text carriedText;
     private Text promptText;
     private Text feedbackText;
+    private Text pointsPopupText;
+    private float pointsPopupUntil;
     private Text finalScoreText;
     private Text completionTitleText;
     private Text completionSubtitleText;
@@ -67,6 +69,7 @@ public class LevelTwoSortingController : MonoBehaviour
 
     void Update()
     {
+        UpdatePointsPopup();
         if (feedbackText != null)
         {
             feedbackText.text = Time.time <= feedbackUntil ? feedbackMessage : "";
@@ -158,6 +161,7 @@ public class LevelTwoSortingController : MonoBehaviour
         carriedItemName = "";
         sortedCount++;
         score += pointsPerCorrectSort;
+        ShowPointsPopup(pointsPerCorrectSort);
         feedbackMessage = $"Correct! +{pointsPerCorrectSort} points";
         feedbackColor = new Color(0.35f, 1f, 0.55f);
         feedbackUntil = Time.time + 2.5f;
@@ -165,6 +169,32 @@ public class LevelTwoSortingController : MonoBehaviour
 
         if (sortedCount >= requiredSortedItems)
             CompleteLevel();
+    }
+
+    void ShowPointsPopup(int points)
+    {
+        if (pointsPopupText == null) return;
+        pointsPopupText.text = $"+{points}";
+        pointsPopupText.rectTransform.anchoredPosition = new Vector2(0, 48);
+        pointsPopupUntil = Time.unscaledTime + 1.1f;
+        pointsPopupText.color = new Color(0.35f, 1f, 0.5f, 1f);
+    }
+
+    void UpdatePointsPopup()
+    {
+        if (pointsPopupText == null || string.IsNullOrEmpty(pointsPopupText.text)) return;
+        float remaining = pointsPopupUntil - Time.unscaledTime;
+        if (remaining <= 0f)
+        {
+            pointsPopupText.text = string.Empty;
+            return;
+        }
+
+        float elapsed = 1.1f - remaining;
+        pointsPopupText.rectTransform.anchoredPosition = new Vector2(0, 48 + elapsed * 34f);
+        Color color = pointsPopupText.color;
+        color.a = Mathf.Clamp01(remaining / 1.1f);
+        pointsPopupText.color = color;
     }
 
     void BuildHUD()
@@ -188,6 +218,9 @@ public class LevelTwoSortingController : MonoBehaviour
         timerBarFill = CreateProgressBar(canvasObject.transform, out timerBarFullWidth);
         promptText = MakeText(canvasObject.transform, "Sorting Prompt", new Vector2(0.5f, 0), new Vector2(0, 76), 22, TextAnchor.MiddleCenter, new Vector2(1000, 48));
         feedbackText = MakeText(canvasObject.transform, "Sorting Feedback", new Vector2(0.5f, 0), new Vector2(0, 35), 24, TextAnchor.MiddleCenter, new Vector2(1050, 48));
+        pointsPopupText = MakeText(canvasObject.transform, "Points Popup", new Vector2(0.5f, 0.5f), new Vector2(0, 48), 48, TextAnchor.MiddleCenter, new Vector2(320, 80));
+        pointsPopupText.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        pointsPopupText.color = new Color(0.35f, 1f, 0.5f, 0f);
         BuildCompletionPanel(canvasObject.transform);
     }
 
@@ -297,6 +330,7 @@ public class LevelTwoSortingController : MonoBehaviour
         image.color = new Color(0.12f, 0.48f, 0.3f, 1f);
         var button = buttonObject.GetComponent<Button>();
         button.targetGraphic = image;
+        UIButtonClickSound.AddTo(button);
         button.onClick.AddListener(action);
         var labelText = MakeText(buttonObject.transform, label + " Label", new Vector2(0.5f, 0.5f), Vector2.zero, 23, TextAnchor.MiddleCenter, rect.sizeDelta);
         labelText.text = label;
