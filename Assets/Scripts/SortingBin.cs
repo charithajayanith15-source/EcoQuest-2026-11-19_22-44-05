@@ -25,7 +25,9 @@ public class SortingBin : MonoBehaviour
 
         var canvasRect = canvasObject.GetComponent<RectTransform>();
         canvasRect.sizeDelta = new Vector2(600f, 220f);
-        canvasRect.localScale = Vector3.one * 0.0015f;
+        // The canvas faces the bin's -Z front. A negative X scale cancels the
+        // horizontal flip caused by the 180-degree front-facing rotation.
+        canvasRect.localScale = new Vector3(-0.0015f, 0.0015f, 0.0015f);
         canvasRect.localPosition = new Vector3(0f, 1f, -0.635f);
         canvasRect.localRotation = Quaternion.Euler(0f, 180f, 0f);
 
