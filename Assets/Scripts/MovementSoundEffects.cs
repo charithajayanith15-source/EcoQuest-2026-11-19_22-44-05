@@ -29,22 +29,34 @@ public static class MovementSoundEffects
     static AudioClip CreateFootstepClip()
     {
         const int sampleRate = 22050;
-        const float duration = 0.14f;
+        const float duration = 0.18f;
         int sampleCount = Mathf.CeilToInt(sampleRate * duration);
         var samples = new float[sampleCount];
         uint noiseState = 0xA341316Cu;
+        float softenedNoise = 0f;
 
         for (int i = 0; i < sampleCount; i++)
         {
             float time = (float)i / sampleRate;
             noiseState = NextNoise(noiseState);
             float noise = (noiseState & 0xFFFFu) / 32767.5f - 1f;
-            float thump = Mathf.Sin(2f * Mathf.PI * 92f * time) * Mathf.Exp(-32f * time) * 0.55f;
-            float tap = Mathf.Sin(2f * Mathf.PI * 420f * time) * Mathf.Exp(-65f * time) * 0.15f;
-            samples[i] = thump + tap + noise * Mathf.Exp(-55f * time) * 0.2f;
+            softenedNoise += (noise - softenedNoise) * 0.12f;
+
+            float heelImpact = Mathf.Sin(2f * Mathf.PI * (92f * time - 62f * time * time))
+                * Mathf.Exp(-24f * time) * 0.42f;
+            float toeTime = Mathf.Max(0f, time - 0.045f);
+            float toeImpact = time > 0.045f
+                ? Mathf.Sin(2f * Mathf.PI * 125f * toeTime) * Mathf.Exp(-34f * toeTime) * 0.19f
+                : 0f;
+            float shoeContact = (noise - softenedNoise) * Mathf.Exp(-72f * time) * 0.12f;
+            float scuffPhase = Mathf.Clamp01((time - 0.035f) / 0.14f);
+            float scuffEnvelope = time > 0.035f ? Mathf.Sin(Mathf.PI * scuffPhase) : 0f;
+            float scuff = softenedNoise * scuffEnvelope * 0.12f;
+
+            samples[i] = heelImpact + toeImpact + shoeContact + scuff;
         }
 
-        AudioClip clip = AudioClip.Create("EcoQuest Footstep", sampleCount, 1, sampleRate, false);
+        AudioClip clip = AudioClip.Create("EcoQuest Pavement Footstep", sampleCount, 1, sampleRate, false);
         clip.SetData(samples, 0);
         return clip;
     }

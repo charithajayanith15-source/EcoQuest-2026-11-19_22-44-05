@@ -68,7 +68,7 @@ public class BackgroundMusicController : MonoBehaviour
         source.loop = true;
         source.playOnAwake = false;
         source.spatialBlend = 0f;
-        source.volume = 0.42f;
+        source.volume = 0.35f;
     }
 
     static AudioClip CreateArcadeClip()
