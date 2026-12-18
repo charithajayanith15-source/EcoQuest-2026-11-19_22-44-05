@@ -163,11 +163,6 @@ public static class TownExpansion
 {
     private static Material roadMaterial;
     private static Material lineMaterial;
-    private static Material sidewalkMaterial;
-    private static Material[] wallMaterials;
-    private static Material trimMaterial;
-    private static Material windowMaterial;
-    private static Material doorMaterial;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Initialize()
@@ -210,13 +205,13 @@ public static class TownExpansion
         }
         CreateSideRoad(layout, road, -25f);
         CreateSideRoad(layout, road, 25f);
-        CreateMainRoadSidewalks(layout, road);
-        CreateBuildings(layout, road);
+        AlignExistingBuildings(road);
+        ExtendExistingSidewalks();
     }
 
     static bool CreateMaterials(Renderer existingRoadRenderer)
     {
-        if (wallMaterials != null)
+        if (lineMaterial != null)
             return true;
 
         Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
@@ -226,17 +221,6 @@ public static class TownExpansion
             ? existingRoadRenderer.sharedMaterial
             : MakeMaterial(shader, new Color(0.20f, 0.22f, 0.23f));
         lineMaterial = MakeMaterial(shader, Color.white);
-        sidewalkMaterial = MakeMaterial(shader, new Color(0.48f, 0.51f, 0.48f));
-        trimMaterial = MakeMaterial(shader, new Color(0.20f, 0.28f, 0.28f));
-        windowMaterial = MakeMaterial(shader, new Color(0.19f, 0.43f, 0.49f));
-        doorMaterial = MakeMaterial(shader, new Color(0.22f, 0.18f, 0.14f));
-        wallMaterials = new[]
-        {
-            MakeMaterial(shader, new Color(0.77f, 0.67f, 0.52f)),
-            MakeMaterial(shader, new Color(0.56f, 0.68f, 0.64f)),
-            MakeMaterial(shader, new Color(0.75f, 0.54f, 0.43f)),
-            MakeMaterial(shader, new Color(0.65f, 0.68f, 0.73f))
-        };
         return true;
     }
 
@@ -258,68 +242,40 @@ public static class TownExpansion
                 new Vector3(dashLength, 0.012f, 0.13f), lineMaterial, parent, false);
         }
 
-        foreach (float side in new[] { -1f, 1f })
+    }
+
+    static void AlignExistingBuildings(Transform road)
+    {
+        foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
         {
-            Vector3 walkPosition = center + forward * (side * 5.2f);
-            walkPosition.y -= 0.005f;
-            CreateBox("Side Road Walkway", walkPosition, mainRoad.rotation,
-                new Vector3(104f, 0.12f, 2.2f), sidewalkMaterial, parent, false);
+            if (!root.name.StartsWith("building-", System.StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            Vector3 offset = root.transform.position - road.position;
+            float side = Mathf.Sign(Vector3.Dot(offset, road.right));
+            float alongRoad = Vector3.Dot(offset, road.forward);
+            if (Mathf.Approximately(side, 0f) || Mathf.Approximately(alongRoad, 0f))
+                continue;
+
+            float alignedZ = Mathf.Abs(alongRoad) >= 20f
+                ? Mathf.Sign(alongRoad) * 39f
+                : Mathf.Sign(alongRoad) * 12f;
+            Vector3 alignedPosition = road.position + road.right * (side * 18f) + road.forward * alignedZ;
+            alignedPosition.y = root.transform.position.y;
+            root.transform.position = alignedPosition;
         }
     }
 
-    static void CreateMainRoadSidewalks(Transform parent, Transform road)
+    static void ExtendExistingSidewalks()
     {
-        Vector3 right = road.right;
-        Vector3 center = road.position;
-        center.y = road.position.y - 0.005f;
-        foreach (float side in new[] { -1f, 1f })
+        foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
         {
-            Vector3 position = center + right * (side * 6.2f);
-            CreateBox("Main Road Walkway", position, road.rotation,
-                new Vector3(2.2f, 0.12f, 128f), sidewalkMaterial, parent, false);
-        }
-    }
+            if (root.name != "LeftSidewalk" && root.name != "RightSidewalk")
+                continue;
 
-    static void CreateBuildings(Transform parent, Transform road)
-    {
-        float[] positionsAlongRoad = { -50f, -35f, -14f, 14f, 35f, 50f };
-        for (int sideIndex = 0; sideIndex < 2; sideIndex++)
-        {
-            float side = sideIndex == 0 ? -1f : 1f;
-            for (int i = 0; i < positionsAlongRoad.Length; i++)
-            {
-                float width = 8f + (i % 2) * 1.2f;
-                float depth = 8.5f;
-                float height = 7.5f + (i % 3) * 1.3f;
-                Vector3 center = road.position + road.right * (side * 18f) + road.forward * positionsAlongRoad[i];
-                center.y = height * 0.5f;
-                Quaternion rotation = road.rotation;
-                CreateBox("Town Building " + (sideIndex * positionsAlongRoad.Length + i + 1),
-                    center, rotation, new Vector3(width, height, depth), wallMaterials[(i + sideIndex) % wallMaterials.Length], parent, true);
-
-                Vector3 topCenter = center + Vector3.up * (height * 0.5f + 0.16f);
-                CreateBox("Building Roof Trim", topCenter, rotation,
-                    new Vector3(width + 0.35f, 0.32f, depth + 0.35f), trimMaterial, parent, false);
-
-                float frontX = -side * (width * 0.5f + 0.04f);
-                for (int floor = 0; floor < 2; floor++)
-                {
-                    float windowY = floor == 0 ? 2.5f : 5.4f;
-                    for (int window = -1; window <= 1; window += 2)
-                    {
-                        Vector3 windowPosition = center + road.right * frontX
-                            + road.forward * (window * 2f) + Vector3.up * (windowY - height * 0.5f);
-                        CreateBox("Building Window", windowPosition, rotation,
-                            new Vector3(0.08f, 1.35f, 1.45f), windowMaterial, parent, false);
-                    }
-                }
-
-                Vector3 doorPosition = center + road.right * frontX
-                    + Vector3.up * (1.15f - height * 0.5f);
-                CreateBox("Building Door", doorPosition, rotation,
-                    new Vector3(0.1f, 2.3f, 1.25f), doorMaterial, parent, false);
-
-            }
+            Vector3 scale = root.transform.localScale;
+            scale.z = Mathf.Max(scale.z, 130f);
+            root.transform.localScale = scale;
         }
     }
 
