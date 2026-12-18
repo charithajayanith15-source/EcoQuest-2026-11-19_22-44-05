@@ -9712,7 +9712,7 @@ MonoBehaviour:
   lightsPerSide: 4
   sideOffset: 1.1
   endOffset: 8
-  poleHeight: 4.5
+  poleHeight: 5.5
 --- !u!1 &1515229906
 GameObject:
   m_ObjectHideFlags: 0

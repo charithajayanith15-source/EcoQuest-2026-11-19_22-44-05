@@ -98,6 +98,7 @@ public class LevelTwoSortingController : MonoBehaviour
         }
 
         promptText.text = $"Close to {nearest.displayName} — collecting automatically";
+        PickupSoundEffect.Play(nearest.transform.position);
         wasteItems.Remove(nearest);
         carriedCategory = nearest.category;
         carriedItemName = nearest.displayName;

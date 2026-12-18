@@ -19,7 +19,8 @@ public class RoadStreetLights : MonoBehaviour
 
         Vector3 roadScale = transform.lossyScale;
         float roadLength = roadCollider.size.z * Mathf.Abs(roadScale.z);
-        float roadWidth = roadCollider.size.x * Mathf.Abs(roadScale.x);
+        float sideDistanceLocal = roadCollider.center.x + roadCollider.size.x * 0.5f
+            + sideOffset / Mathf.Abs(roadScale.x);
         float roadTop = roadCollider.center.y + roadCollider.size.y * 0.5f;
         if (roadLength <= endOffset * 2f || roadScale.z == 0f)
             return;
@@ -41,8 +42,8 @@ public class RoadStreetLights : MonoBehaviour
             float worldZ = -roadLength * 0.5f + endOffset + fraction * (roadLength - endOffset * 2f);
             float localZ = worldZ / Mathf.Abs(roadScale.z);
 
-            CreateLight(lightsRoot, poleMaterial, glowMaterial, roadTop, roadWidth * 0.5f + sideOffset, localZ, 1f);
-            CreateLight(lightsRoot, poleMaterial, glowMaterial, roadTop, roadWidth * 0.5f + sideOffset, localZ, -1f);
+            CreateLight(lightsRoot, poleMaterial, glowMaterial, roadTop, sideDistanceLocal, localZ, 1f);
+            CreateLight(lightsRoot, poleMaterial, glowMaterial, roadTop, sideDistanceLocal, localZ, -1f);
         }
     }
 

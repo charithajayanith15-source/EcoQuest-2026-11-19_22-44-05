@@ -178,6 +178,7 @@ public class LevelOneController : MonoBehaviour
     void Collect(LitterPickup item)
     {
         if (item == null) return;
+        PickupSoundEffect.Play(item.transform.position);
         litter.Remove(item);
         collected++;
         score += pointsPerItem;
