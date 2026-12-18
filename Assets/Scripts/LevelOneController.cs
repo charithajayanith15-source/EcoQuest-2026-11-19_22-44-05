@@ -27,7 +27,6 @@ public class LevelOneController : MonoBehaviour
     private Text completionMessageText;
     private GameObject completionPanel;
     private LitterPickup nearest;
-    private Image progressFill;
 
     void Start()
     {
@@ -85,7 +84,6 @@ public class LevelOneController : MonoBehaviour
 
         objectiveText = MakeText(canvasObject.transform, "Collected Count", new Vector2(0, 1), new Vector2(24, -24), 27, TextAnchor.UpperLeft);
         scoreText = MakeText(canvasObject.transform, "Player Score", new Vector2(1, 1), new Vector2(-24, -24), 27, TextAnchor.UpperRight);
-        progressFill = CreateProgressBar(canvasObject.transform, "Score Progress", new Vector2(320, 18));
         promptText = MakeText(canvasObject.transform, "Interaction Prompt", new Vector2(0.5f, 0), new Vector2(0, 54), 25, TextAnchor.MiddleCenter);
         promptText.rectTransform.pivot = new Vector2(0.5f, 0.5f);
         promptText.rectTransform.sizeDelta = new Vector2(900, 54);
@@ -175,35 +173,6 @@ public class LevelOneController : MonoBehaviour
             objectiveText.text = $"Garbage collected: {collected}/{totalItems}";
         if (scoreText != null)
             scoreText.text = $"Score: {score}/{targetScore}";
-        if (progressFill != null)
-            progressFill.fillAmount = targetScore > 0 ? Mathf.Clamp01((float)score / targetScore) : 1f;
-    }
-
-    static Image CreateProgressBar(Transform parent, string label, Vector2 size)
-    {
-        var background = new GameObject(label + " Background", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        background.transform.SetParent(parent, false);
-        var bgRect = background.GetComponent<RectTransform>();
-        bgRect.anchorMin = bgRect.anchorMax = new Vector2(0.5f, 1f);
-        bgRect.pivot = new Vector2(0.5f, 1f);
-        bgRect.anchoredPosition = new Vector2(0, -25);
-        bgRect.sizeDelta = size;
-        background.GetComponent<Image>().color = new Color(0.06f, 0.12f, 0.10f, 0.92f);
-
-        var fill = new GameObject(label + " Fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        fill.transform.SetParent(background.transform, false);
-        var fillRect = fill.GetComponent<RectTransform>();
-        fillRect.anchorMin = Vector2.zero;
-        fillRect.anchorMax = Vector2.one;
-        fillRect.offsetMin = new Vector2(3, 3);
-        fillRect.offsetMax = new Vector2(-3, -3);
-        var image = fill.GetComponent<Image>();
-        image.color = new Color(0.35f, 0.86f, 0.37f, 1f);
-        image.type = Image.Type.Filled;
-        image.fillMethod = Image.FillMethod.Horizontal;
-        image.fillOrigin = (int)Image.OriginHorizontal.Left;
-        image.fillAmount = 0f;
-        return image;
     }
 
     void Collect(LitterPickup item)

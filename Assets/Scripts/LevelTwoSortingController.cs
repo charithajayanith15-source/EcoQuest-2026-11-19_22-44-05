@@ -12,6 +12,7 @@ public class LevelTwoSortingController : MonoBehaviour
     public float binDistance = 3.5f;
     public int pointsPerCorrectSort = 20;
     public int requiredSortedItems = 14;
+    public float timeLimitSeconds = 180f;
 
     private readonly List<WasteItem> wasteItems = new List<WasteItem>();
     private readonly List<SortingBin> bins = new List<SortingBin>();
@@ -23,18 +24,23 @@ public class LevelTwoSortingController : MonoBehaviour
     private int sortedCount;
     private int totalItems;
     private bool levelCompleted;
+    private float timeRemaining;
     private float feedbackUntil;
     private string feedbackMessage = "";
     private Color feedbackColor = Color.white;
     private Text scoreText;
+    private Text timerText;
     private Text progressText;
     private Text collectedText;
     private Text carriedText;
     private Text promptText;
     private Text feedbackText;
     private Text finalScoreText;
+    private Text completionTitleText;
+    private Text completionSubtitleText;
     private GameObject completionPanel;
-    private Image progressFill;
+    private RectTransform timerBarFill;
+    private float timerBarFullWidth;
 
     void Start()
     {
@@ -53,6 +59,7 @@ public class LevelTwoSortingController : MonoBehaviour
         totalItems = wasteItems.Count;
         if (requiredSortedItems <= 0 || requiredSortedItems > totalItems)
             requiredSortedItems = totalItems;
+        timeRemaining = Mathf.Max(1f, timeLimitSeconds);
         BuildHUD();
         UpdateHUD();
     }
@@ -66,6 +73,14 @@ public class LevelTwoSortingController : MonoBehaviour
         }
         if (Time.timeScale <= 0f) return;
         if (levelCompleted || player == null) return;
+
+        timeRemaining -= Time.deltaTime;
+        UpdateTimerHUD();
+        if (timeRemaining <= 0f)
+        {
+            TimeExpired();
+            return;
+        }
 
         if (!hasCarriedItem)
             UpdatePickup();
@@ -164,9 +179,10 @@ public class LevelTwoSortingController : MonoBehaviour
 
         progressText = MakeText(canvasObject.transform, "Sorting Progress", new Vector2(0, 1), new Vector2(24, -24), 25, TextAnchor.UpperLeft, new Vector2(500, 48));
         scoreText = MakeText(canvasObject.transform, "Sorting Score", new Vector2(1, 1), new Vector2(-24, -24), 25, TextAnchor.UpperRight, new Vector2(400, 48));
+        timerText = MakeText(canvasObject.transform, "Time Remaining", new Vector2(1, 1), new Vector2(-24, -62), 22, TextAnchor.UpperRight, new Vector2(400, 40));
         collectedText = MakeText(canvasObject.transform, "Collected Count", new Vector2(0, 1), new Vector2(24, -64), 20, TextAnchor.UpperLeft, new Vector2(420, 40));
         carriedText = MakeText(canvasObject.transform, "Carrying Item", new Vector2(0, 1), new Vector2(24, -104), 20, TextAnchor.UpperLeft, new Vector2(650, 40));
-        progressFill = CreateProgressBar(canvasObject.transform);
+        timerBarFill = CreateProgressBar(canvasObject.transform, out timerBarFullWidth);
         promptText = MakeText(canvasObject.transform, "Sorting Prompt", new Vector2(0.5f, 0), new Vector2(0, 76), 22, TextAnchor.MiddleCenter, new Vector2(1000, 48));
         feedbackText = MakeText(canvasObject.transform, "Sorting Feedback", new Vector2(0.5f, 0), new Vector2(0, 35), 24, TextAnchor.MiddleCenter, new Vector2(1050, 48));
         BuildCompletionPanel(canvasObject.transform);
@@ -201,12 +217,27 @@ public class LevelTwoSortingController : MonoBehaviour
         if (scoreText != null) scoreText.text = $"Score: {score}";
         if (collectedText != null) collectedText.text = $"Garbage collected: {totalItems - wasteItems.Count}/{totalItems}";
         if (carriedText != null) carriedText.text = hasCarriedItem ? $"Carrying: {carriedItemName} ({carriedCategory})" : "Carrying: Nothing";
-        if (progressFill != null) progressFill.fillAmount = requiredSortedItems > 0 ? Mathf.Clamp01((float)sortedCount / requiredSortedItems) : 1f;
+        UpdateTimerHUD();
     }
 
-    static Image CreateProgressBar(Transform parent)
+    void UpdateTimerHUD()
     {
-        var background = new GameObject("Sorting Progress Bar", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        if (timerText == null) return;
+        int seconds = Mathf.CeilToInt(Mathf.Max(0f, timeRemaining));
+        timerText.text = $"Time: {seconds / 60:00}:{seconds % 60:00}";
+        timerText.color = seconds <= 30 ? new Color(1f, 0.4f, 0.32f) : Color.white;
+        if (timerBarFill != null)
+        {
+            float remainingFraction = timeLimitSeconds > 0f ? Mathf.Clamp01(timeRemaining / timeLimitSeconds) : 0f;
+            Vector2 fillSize = timerBarFill.sizeDelta;
+            fillSize.x = timerBarFullWidth * remainingFraction;
+            timerBarFill.sizeDelta = fillSize;
+        }
+    }
+
+    static RectTransform CreateProgressBar(Transform parent, out float fullWidth)
+    {
+        var background = new GameObject("Time Remaining Bar", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         background.transform.SetParent(parent, false);
         var bgRect = background.GetComponent<RectTransform>();
         bgRect.anchorMin = bgRect.anchorMax = new Vector2(0.5f, 1f);
@@ -215,20 +246,18 @@ public class LevelTwoSortingController : MonoBehaviour
         bgRect.sizeDelta = new Vector2(360f, 18f);
         background.GetComponent<Image>().color = new Color(0.06f, 0.12f, 0.10f, 0.92f);
 
-        var fill = new GameObject("Sorting Progress Fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var fill = new GameObject("Time Remaining Fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         fill.transform.SetParent(background.transform, false);
         var fillRect = fill.GetComponent<RectTransform>();
-        fillRect.anchorMin = Vector2.zero;
-        fillRect.anchorMax = Vector2.one;
-        fillRect.offsetMin = new Vector2(3f, 3f);
-        fillRect.offsetMax = new Vector2(-3f, -3f);
+        fillRect.anchorMin = fillRect.anchorMax = new Vector2(0f, 0.5f);
+        fillRect.pivot = new Vector2(0f, 0.5f);
+        fillRect.anchoredPosition = new Vector2(3f, 0f);
+        fillRect.sizeDelta = new Vector2(bgRect.sizeDelta.x - 6f, bgRect.sizeDelta.y - 6f);
+        fullWidth = fillRect.sizeDelta.x;
         var image = fill.GetComponent<Image>();
         image.color = new Color(0.35f, 0.86f, 0.37f, 1f);
-        image.type = Image.Type.Filled;
-        image.fillMethod = Image.FillMethod.Horizontal;
-        image.fillOrigin = (int)Image.OriginHorizontal.Left;
-        image.fillAmount = 0f;
-        return image;
+        image.type = Image.Type.Simple;
+        return fillRect;
     }
 
     void BuildCompletionPanel(Transform canvas)
@@ -242,11 +271,11 @@ public class LevelTwoSortingController : MonoBehaviour
         rect.offsetMax = Vector2.zero;
         completionPanel.GetComponent<Image>().color = new Color(0.02f, 0.07f, 0.06f, 0.9f);
 
-        var title = MakeText(completionPanel.transform, "Completed Title", new Vector2(0.5f, 0.68f), Vector2.zero, 48, TextAnchor.MiddleCenter, new Vector2(900, 70));
-        title.text = "LEVEL COMPLETED!";
+        completionTitleText = MakeText(completionPanel.transform, "Completed Title", new Vector2(0.5f, 0.68f), Vector2.zero, 48, TextAnchor.MiddleCenter, new Vector2(900, 70));
+        completionTitleText.text = "LEVEL COMPLETED!";
         finalScoreText = MakeText(completionPanel.transform, "Final Score", new Vector2(0.5f, 0.55f), Vector2.zero, 32, TextAnchor.MiddleCenter, new Vector2(800, 55));
-        var subtitle = MakeText(completionPanel.transform, "Completion Subtitle", new Vector2(0.5f, 0.44f), Vector2.zero, 22, TextAnchor.MiddleCenter, new Vector2(900, 48));
-        subtitle.text = "All required waste has been sorted correctly.";
+        completionSubtitleText = MakeText(completionPanel.transform, "Completion Subtitle", new Vector2(0.5f, 0.44f), Vector2.zero, 22, TextAnchor.MiddleCenter, new Vector2(900, 48));
+        completionSubtitleText.text = "All required waste has been sorted correctly.";
         CreateButton(completionPanel.transform, "Level Select", new Vector2(-125, -90), ReturnToMenu);
         CreateButton(completionPanel.transform, "Restart Level", new Vector2(125, -90), RestartLevel);
         completionPanel.SetActive(false);
@@ -273,14 +302,29 @@ public class LevelTwoSortingController : MonoBehaviour
     void CompleteLevel()
     {
         levelCompleted = true;
+        completionTitleText.text = "LEVEL COMPLETED!";
+        completionSubtitleText.text = "All required waste has been sorted correctly.";
         finalScoreText.text = $"Final Score: {score}";
         completionPanel.SetActive(true);
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
 
+    void TimeExpired()
+    {
+        levelCompleted = true;
+        completionTitleText.text = "TIME'S UP!";
+        completionSubtitleText.text = "The time limit ended before all required waste was sorted.";
+        finalScoreText.text = $"Final Score: {score}";
+        completionPanel.SetActive(true);
+        Time.timeScale = 0f;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
     void RestartLevel()
     {
+        Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 

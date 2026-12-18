@@ -17,6 +17,7 @@ public class ThirdPersonCamera : MonoBehaviour
     private float yaw;
     private float pitch = 15f;
     private bool cursorLocked = true;
+    private bool wasPaused;
 
     void Start()
     {
@@ -26,6 +27,14 @@ public class ThirdPersonCamera : MonoBehaviour
 
     void Update()
     {
+        // Resume mouse look when the pause menu closes. The pause menu also
+        // locks the OS cursor, so keep the camera's internal state in sync.
+        if (wasPaused && !PauseMenuController.IsPaused)
+        {
+            LockCursor();
+        }
+        wasPaused = PauseMenuController.IsPaused;
+
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             UnlockCursor();
