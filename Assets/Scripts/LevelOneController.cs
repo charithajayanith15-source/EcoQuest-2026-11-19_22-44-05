@@ -30,6 +30,7 @@ public class LevelOneController : MonoBehaviour
 
     void Start()
     {
+        BackgroundMusicController.Play();
         player = FindFirstObjectByType<PlayerMovement>();
         litter.AddRange(FindObjectsByType<LitterPickup>(FindObjectsSortMode.None));
         litter.RemoveAll(item => item == null);

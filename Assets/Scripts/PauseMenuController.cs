@@ -61,6 +61,7 @@ public class PauseMenuController : MonoBehaviour
         paused = true;
         IsPaused = true;
         Time.timeScale = 0f;
+        BackgroundMusicController.Pause();
         pausePanel.SetActive(true);
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
@@ -71,6 +72,7 @@ public class PauseMenuController : MonoBehaviour
         paused = false;
         IsPaused = false;
         Time.timeScale = 1f;
+        BackgroundMusicController.Resume();
         pausePanel.SetActive(false);
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -81,6 +83,7 @@ public class PauseMenuController : MonoBehaviour
         paused = false;
         IsPaused = false;
         Time.timeScale = 1f;
+        BackgroundMusicController.Resume();
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
@@ -89,6 +92,7 @@ public class PauseMenuController : MonoBehaviour
         paused = false;
         IsPaused = false;
         Time.timeScale = 1f;
+        BackgroundMusicController.Stop();
         SceneManager.LoadScene(mainMenuScene);
     }
 
@@ -136,6 +140,7 @@ public class PauseMenuController : MonoBehaviour
     void OnDisable()
     {
         if (paused) Time.timeScale = 1f;
+        if (paused) BackgroundMusicController.Resume();
         paused = false;
         IsPaused = false;
     }

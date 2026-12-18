@@ -14,6 +14,7 @@ public class MainMenuController : MonoBehaviour
     void Start()
     {
         Time.timeScale = 1f;
+        BackgroundMusicController.Stop();
         if (EventSystem.current == null)
             new GameObject("UI Event System", typeof(EventSystem), typeof(StandaloneInputModule));
 

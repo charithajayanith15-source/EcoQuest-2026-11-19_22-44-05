@@ -52,6 +52,7 @@ public class LevelTwoSortingController : MonoBehaviour
         }
 
         player = FindFirstObjectByType<PlayerMovement>();
+        BackgroundMusicController.Play();
         wasteItems.AddRange(FindObjectsByType<WasteItem>(FindObjectsSortMode.None));
         bins.AddRange(FindObjectsByType<SortingBin>(FindObjectsSortMode.None));
         wasteItems.RemoveAll(item => item == null);
