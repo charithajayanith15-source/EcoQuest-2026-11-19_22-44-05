@@ -18,10 +18,19 @@ public class PlayerMovement : MonoBehaviour
 
     private CharacterController controller;
     private Vector3 velocity;
+    private AudioSource movementAudioSource;
+    private float footstepTimer;
+    private bool alternateFootstep;
 
     void Start()
     {
         controller = GetComponent<CharacterController>();
+        movementAudioSource = GetComponent<AudioSource>();
+        if (movementAudioSource == null)
+            movementAudioSource = gameObject.AddComponent<AudioSource>();
+        movementAudioSource.playOnAwake = false;
+        movementAudioSource.spatialBlend = 0f;
+        movementAudioSource.volume = 0.8f;
 
         if (cameraTransform == null && Camera.main != null)
         {
@@ -100,6 +109,7 @@ public class PlayerMovement : MonoBehaviour
         if (controller.isGrounded && Input.GetKeyDown(KeyCode.Space))
         {
             velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            movementAudioSource.PlayOneShot(MovementSoundEffects.Jump, 0.85f);
         }
 
         velocity.y += gravity * Time.deltaTime;
@@ -107,6 +117,22 @@ public class PlayerMovement : MonoBehaviour
         Vector3 motion = moveDirection * currentMoveSpeed;
         motion.y = velocity.y;
         controller.Move(motion * Time.deltaTime);
+
+        if (controller.isGrounded && hasMovementInput)
+        {
+            footstepTimer -= Time.deltaTime;
+            if (footstepTimer <= 0f)
+            {
+                movementAudioSource.pitch = alternateFootstep ? 1.06f : 0.96f;
+                movementAudioSource.PlayOneShot(MovementSoundEffects.Footstep, 0.8f);
+                alternateFootstep = !alternateFootstep;
+                footstepTimer = isSprinting ? 0.34f : 0.48f;
+            }
+        }
+        else
+        {
+            footstepTimer = 0f;
+        }
 
         // Idle / Walking animation
         if (animator != null)
