@@ -206,6 +206,7 @@ public static class TownExpansion
         CreateSideRoad(layout, road, -25f);
         CreateSideRoad(layout, road, 25f);
         AlignExistingBuildings(road);
+        AlignExistingTrees(road);
         ExtendExistingSidewalks();
     }
 
@@ -263,6 +264,30 @@ public static class TownExpansion
             Vector3 alignedPosition = road.position + road.right * (side * 18f) + road.forward * alignedZ;
             alignedPosition.y = root.transform.position.y;
             root.transform.position = alignedPosition;
+        }
+    }
+
+    static void AlignExistingTrees(Transform road)
+    {
+        foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+        {
+            if (!root.name.StartsWith("tree_pineTallA_detailed", System.StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            Vector3 offset = root.transform.position - road.position;
+            float side = Mathf.Sign(Vector3.Dot(offset, road.right));
+            float alongRoad = Vector3.Dot(offset, road.forward);
+            if (Mathf.Approximately(side, 0f))
+                continue;
+
+            // The new cross streets extend 52 m from the main road, so move
+            // only trees beside those intersections beyond the road ends.
+            if (Mathf.Abs(Mathf.Abs(alongRoad) - 25f) > 3.5f)
+                continue;
+
+            Vector3 clearPosition = road.position + road.right * (side * 60f) + road.forward * alongRoad;
+            clearPosition.y = root.transform.position.y;
+            root.transform.position = clearPosition;
         }
     }
 
