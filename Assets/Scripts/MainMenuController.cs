@@ -25,14 +25,35 @@ public class MainMenuController : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1280, 720);
 
-        var background = new GameObject("Menu Background", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var background = new GameObject("Menu Background", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
         background.transform.SetParent(canvasObject.transform, false);
         var bgRect = background.GetComponent<RectTransform>();
         bgRect.anchorMin = Vector2.zero;
         bgRect.anchorMax = Vector2.one;
         bgRect.offsetMin = Vector2.zero;
         bgRect.offsetMax = Vector2.zero;
-        background.GetComponent<Image>().color = new Color(0.035f, 0.12f, 0.10f, 1f);
+        var backgroundImage = background.GetComponent<RawImage>();
+        Texture2D townBackground = Resources.Load<Texture2D>("EcoQuestTownBackground");
+        if (townBackground != null)
+        {
+            backgroundImage.texture = townBackground;
+            backgroundImage.color = Color.white;
+        }
+        else
+        {
+            backgroundImage.color = new Color(0.035f, 0.12f, 0.10f, 1f);
+        }
+
+        var shade = new GameObject("Background Shade", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        shade.transform.SetParent(canvasObject.transform, false);
+        var shadeRect = shade.GetComponent<RectTransform>();
+        shadeRect.anchorMin = Vector2.zero;
+        shadeRect.anchorMax = Vector2.one;
+        shadeRect.offsetMin = Vector2.zero;
+        shadeRect.offsetMax = Vector2.zero;
+        var shadeImage = shade.GetComponent<Image>();
+        shadeImage.color = new Color(0f, 0f, 0f, 0.38f);
+        shadeImage.raycastTarget = false;
 
         var introPanel = CreatePanel(canvasObject.transform, "Intro Panel");
         var levelSelectPanel = CreatePanel(canvasObject.transform, "Level Select Panel");
@@ -41,8 +62,6 @@ public class MainMenuController : MonoBehaviour
         introTitle.color = new Color(0.55f, 0.92f, 0.48f);
         var introSubtitle = MakeText(introPanel.transform, "Intro Subtitle", "A cleaner town starts with you", new Vector2(0.5f, 0.57f), Vector2.zero, new Vector2(900, 60), 30);
         introSubtitle.color = new Color(0.90f, 0.95f, 0.90f);
-        var introMessage = MakeText(introPanel.transform, "Intro Message", "Collect litter, recycle waste, and help protect the planet.", new Vector2(0.5f, 0.47f), Vector2.zero, new Vector2(1000, 48), 22);
-        introMessage.color = new Color(0.78f, 0.86f, 0.80f);
         CreateButton(introPanel.transform, "START GAME", new Vector2(0, -20), () =>
         {
             introPanel.SetActive(false);
