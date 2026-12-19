@@ -66,11 +66,13 @@ public class TownVehicles : MonoBehaviour
                 GameObject car = Instantiate(carModel, worldPosition, worldRotation, vehicleRoot);
                 car.name = $"Town Hatchback {i + 1}";
                 SetCarPaint(car, expandedBodyColors[i]);
+                AddVehicleCollision(car);
             }
             else
             {
                 CreateCar(vehicleRoot, i, worldPosition, worldRotation,
                     i < paint.Length ? paint[i] : MakeMaterial(carShader, expandedBodyColors[i]), glass, rubber, hub, headlight, tailLight);
+                AddVehicleCollision(vehicleRoot.GetChild(vehicleRoot.childCount - 1).gameObject);
             }
         }
     }
@@ -87,6 +89,16 @@ public class TownVehicles : MonoBehaviour
             }
             renderer.materials = materials;
         }
+    }
+
+    static void AddVehicleCollision(GameObject car)
+    {
+        var collider = car.GetComponent<BoxCollider>();
+        if (collider == null)
+            collider = car.AddComponent<BoxCollider>();
+
+        collider.center = new Vector3(0f, 0.72f, 0f);
+        collider.size = new Vector3(1.9f, 1.45f, 3.8f);
     }
 
     static Material MakeMaterial(Shader shader, Color color)
@@ -336,7 +348,31 @@ public static class TownExpansion
             Vector3 alignedPosition = road.position + road.right * (side * 18f) + road.forward * alignedZ;
             alignedPosition.y = root.transform.position.y;
             root.transform.position = alignedPosition;
+            EnsureBuildingCollision(root);
         }
+    }
+
+    static void EnsureBuildingCollision(GameObject building)
+    {
+        if (building.GetComponentInChildren<Collider>() != null)
+            return;
+
+        Renderer[] renderers = building.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0)
+            return;
+
+        Bounds bounds = renderers[0].bounds;
+        for (int i = 1; i < renderers.Length; i++)
+            bounds.Encapsulate(renderers[i].bounds);
+
+        Vector3 scale = building.transform.lossyScale;
+        if (Mathf.Approximately(scale.x, 0f) || Mathf.Approximately(scale.y, 0f) || Mathf.Approximately(scale.z, 0f))
+            return;
+
+        BoxCollider collider = building.AddComponent<BoxCollider>();
+        collider.center = building.transform.InverseTransformPoint(bounds.center);
+        collider.size = new Vector3(bounds.size.x / Mathf.Abs(scale.x),
+            bounds.size.y / Mathf.Abs(scale.y), bounds.size.z / Mathf.Abs(scale.z));
     }
 
     static void AlignExistingTrees(Transform road)
